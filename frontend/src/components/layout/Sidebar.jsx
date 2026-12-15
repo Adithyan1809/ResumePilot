@@ -55,6 +55,7 @@ const badgeStyles = {
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const [empScore, setEmpScore] = useState(null);
@@ -76,9 +77,17 @@ export default function Sidebar() {
   const scoreColor = empScore >= 85 ? "text-emerald-400" : empScore >= 70 ? "text-cyan-400" : empScore >= 55 ? "text-amber-400" : "text-rose-400";
 
   return (
-    <aside className="w-[180px] lg:w-[228px] flex-shrink-0 border-r border-zinc-800/60 bg-[#172820] flex flex-col h-full">
+    <>
+      <header className="md:hidden flex items-center justify-between bg-[#172820] px-4 py-3 text-stone-100">
+        <Link className="font-serif text-xl" href="/">ResumePilot.</Link>
+        <button type="button" aria-expanded={menuOpen} aria-controls="workspace-navigation"
+          className="rounded border border-stone-400 px-3 py-1" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? "Close menu" : "Menu"}
+        </button>
+      </header>
+    <aside id="workspace-navigation" className={`${menuOpen ? "flex" : "hidden"} md:flex w-full md:w-[180px] lg:w-[228px] flex-shrink-0 border-r border-zinc-800/60 bg-[#172820] flex-col max-h-[70dvh] md:max-h-none md:h-full`}>
       {/* ── Brand ────────────────────────────────────────────── */}
-      <div className="px-5 py-5 border-b border-zinc-800/40">
+      <div className="hidden md:block px-5 py-5 border-b border-zinc-800/40">
         <Link href="/" className="flex items-center gap-2.5 group">
           <span className="font-serif text-2xl text-stone-100">ResumePilot.</span>
         </Link>
@@ -99,6 +108,7 @@ export default function Sidebar() {
                 <Link
                   key={item.name}
                   href={item.path}
+                  onClick={() => setMenuOpen(false)}
                   className={`relative flex items-center gap-3 px-3 py-2 rounded-lg border transition-all duration-200 group ${
                     isActive
                       ? `${accent.active}`
@@ -186,5 +196,6 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

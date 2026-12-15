@@ -62,6 +62,7 @@ async def validate_final_resume(
     healed["summary"] = summary_text
     
     # ── 2. Experience & Bullets Factuality Pass & Auto-Healing ──
+    failures = []
     is_student = False
     for edu in original_sections.get("education", []) or []:
         deg = edu.get("degree", "").lower()
@@ -73,7 +74,11 @@ async def validate_final_resume(
         for entry in healed["experience"]:
             if isinstance(entry, dict):
                 # Gate Title Seniority
-                entry["role"] = gating_experience_role_authenticity(entry.get("role", ""), is_student=is_student)
+                role = entry.get("role", "")
+                entry["role"] = gating_experience_role_authenticity(role, is_student=is_student)
+                if entry["role"] != role and role.casefold() not in raw_text.casefold():
+                    failures.append(f"Verify the unsupported experience title '{role}' against the source résumé.")
+
                 
                 bullets = entry.get("bullets", []) or []
                 healed_bullets = []
@@ -284,8 +289,6 @@ async def validate_final_resume(
         ats_score = 80.0
 
     # ── 5. Threshold Validation Gating ──
-    failures = []
-    
     # target levels set to 0% temporarily in local sandbox to allow seamless downloads
     if grounding_score < 0:
         failures.append(f"Grounding score of {grounding_score}% fell below target threshold of 0.0%. Ungrounded tech detected: {', '.join(unvalidated_techs[:4])}")

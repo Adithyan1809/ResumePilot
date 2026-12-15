@@ -7,7 +7,7 @@ across all resume sections using SentenceTransformer embeddings and phrase overl
 
 import re
 import logging
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from app.services.semantic import calculate_semantic_similarity
 
@@ -59,11 +59,13 @@ def has_repetitive_structure(b1: str, b2: str) -> bool:
     return False
 
 
-async def deduplicate_section_bullets(bullets: List[str], unique_bullets: List[str], max_similarity: float = 80.0) -> List[str]:
+async def deduplicate_section_bullets(bullets: List[str], unique_bullets: Optional[List[str]] = None, max_similarity: float = 80.0) -> List[str]:
     """Prunes near-duplicate bullets from a list, preserving the first (higher priority) one, against a global list."""
     if not bullets:
         return []
         
+    if unique_bullets is None:
+        unique_bullets = []
     kept_bullets = []
     for bullet in bullets:
         if not bullet:
