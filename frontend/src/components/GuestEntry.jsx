@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 
-export default function GuestEntry() {
+export default function GuestEntry({ buttonClassName }) {
   const { enterGuest, user, loading } = useAuth();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -25,7 +25,7 @@ export default function GuestEntry() {
   return (
     <div className="my-4">
       <button type="button" onClick={openWorkspace} disabled={loading || pending}
-        className="cursor-pointer rounded border border-current px-4 py-2 font-semibold disabled:opacity-60">
+        className={buttonClassName || "cursor-pointer rounded border border-current px-4 py-2 font-semibold disabled:opacity-60"}>
         {pending ? "Opening workspace…" : user ? "Open my workspace" : "Continue as guest"}
       </button>
       {error && <div role="alert">{error}</div>}

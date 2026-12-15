@@ -36,8 +36,11 @@ export default function Home() {
         <div className={styles.intro}>
           <h1>A résumé for<br />the role <em>you want.</em></h1>
           <p>Bring your résumé and a job description. Review the experience that fits, refine your draft, and export it for your application.</p>
-          <Link className={styles.cta} href={user ? "/tailor" : "/signup"}>Tailor my résumé <span aria-hidden="true">→</span></Link>
-          {!user && <GuestEntry />}
+          {user ? (
+            <Link className={styles.cta} href="/tailor">Tailor my résumé <span aria-hidden="true">→</span></Link>
+          ) : (
+            <GuestEntry buttonClassName={styles.cta} />
+          )}
         </div>
         <section className={styles.sample} aria-label="Interactive résumé example">
           <div className={styles.caption}>Sample résumé</div>
