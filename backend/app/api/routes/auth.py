@@ -8,7 +8,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_account_db, get_current_user, get_guest_db
 from app.core.security import create_access_token
 from app.models.user import User
 from app.schemas.auth import (
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/guest", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def guest(db: AsyncSession = Depends(get_db)) -> dict:
+async def guest(db: AsyncSession = Depends(get_guest_db)) -> dict:
     """Start an independent guest workspace with a normal scoped session."""
     profile = SignupRequest(
         email=f"guest-{uuid4().hex}@guests.example.com",
@@ -34,7 +34,7 @@ async def guest(db: AsyncSession = Depends(get_db)) -> dict:
     if user is None:
         raise HTTPException(status_code=409, detail="Please try starting a guest session again.")
     return {
-        "access_token": create_access_token(data={"sub": str(user.id)}),
+        "access_token": create_access_token(data={"sub": str(user.id), "workspace": "guest"}),
         "token_type": "bearer",
         "user": user,
     }
@@ -48,7 +48,7 @@ async def guest(db: AsyncSession = Depends(get_db)) -> dict:
 )
 async def signup(
     body: SignupRequest,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_account_db),
 ) -> TokenResponse:
     """Register a new user and return a JWT token.
 
@@ -84,7 +84,7 @@ async def signup(
 )
 async def login(
     body: LoginRequest,
-    db: AsyncSession = Depends(get_db),
+    db: AsyncSession = Depends(get_account_db),
 ) -> TokenResponse:
     """Authenticate an existing user and return a JWT token.
 

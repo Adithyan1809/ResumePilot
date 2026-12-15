@@ -14,7 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import async_session_factory
+from app.core.database import async_session_factory, guest_session_factory
 from app.core.security import decode_access_token
 from app.models.user import User
 
@@ -22,17 +22,25 @@ from app.models.user import User
 _bearer_scheme = HTTPBearer(auto_error=True)
 
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """Yield an async database session and ensure it is closed after use.
-
-    Yields:
-        An AsyncSession bound to the current request lifecycle.
-    """
+async def get_account_db() -> AsyncGenerator[AsyncSession, None]:
     async with async_session_factory() as session:
-        try:
-            yield session
-        finally:
-            await session.close()
+        yield session
+
+
+async def get_guest_db() -> AsyncGenerator[AsyncSession, None]:
+    async with guest_session_factory() as session:
+        yield session
+
+
+async def get_db(
+    credentials: HTTPAuthorizationCredentials = Depends(_bearer_scheme),
+) -> AsyncGenerator[AsyncSession, None]:
+    claims = decode_access_token(credentials.credentials)
+    if not claims:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    factory = guest_session_factory if claims.get("workspace") == "guest" else async_session_factory
+    async with factory() as session:
+        yield session
 
 
 async def get_current_user(

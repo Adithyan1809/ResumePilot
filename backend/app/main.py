@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import auth, health
 from app.core.config import get_settings
-from app.core.database import create_tables, dispose_engine
+from app.core.database import create_guest_tables, create_tables, dispose_engine
 
 # Setup logging
 logging.basicConfig(
@@ -35,6 +35,7 @@ async def lifespan(app: FastAPI):
     On shutdown, it disposes of the SQLAlchemy engine connections.
     """
     logger.info("Initializing ResumeAI Backend...")
+    await create_guest_tables()
     # In development, auto-create tables
     try:
         await create_tables()

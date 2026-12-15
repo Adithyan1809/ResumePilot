@@ -56,6 +56,16 @@ async_session_factory = async_sessionmaker(
 )
 
 
+# Guest workspaces live on the demo instance and can expire on redeployment.
+guest_engine = create_async_engine("sqlite+aiosqlite:///./guest-workspaces.db")
+guest_session_factory = async_sessionmaker(guest_engine, expire_on_commit=False)
+
+
+async def create_guest_tables() -> None:
+    async with guest_engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+
 # ── Declarative Base ─────────────────────────────────────────────
 class Base(AsyncAttrs, DeclarativeBase):
     """Base class for all SQLAlchemy ORM models."""
@@ -74,3 +84,4 @@ async def create_tables() -> None:
 async def dispose_engine() -> None:
     """Gracefully dispose the database engine and close all connections."""
     await engine.dispose()
+    await guest_engine.dispose()
