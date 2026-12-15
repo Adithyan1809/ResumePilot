@@ -2,6 +2,9 @@
 Authentication API routes: signup, login, current-user profile.
 """
 
+import secrets
+from uuid import uuid4
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,6 +20,24 @@ from app.schemas.auth import (
 from app.services.auth_service import authenticate_user, create_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.post("/guest", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+async def guest(db: AsyncSession = Depends(get_db)) -> dict:
+    """Start an independent guest workspace with a normal scoped session."""
+    profile = SignupRequest(
+        email=f"guest-{uuid4().hex}@guests.example.com",
+        full_name="Guest",
+        password=secrets.token_urlsafe(32),
+    )
+    user = await create_user(db=db, payload=profile)
+    if user is None:
+        raise HTTPException(status_code=409, detail="Please try starting a guest session again.")
+    return {
+        "access_token": create_access_token(data={"sub": str(user.id)}),
+        "token_type": "bearer",
+        "user": user,
+    }
 
 
 @router.post(

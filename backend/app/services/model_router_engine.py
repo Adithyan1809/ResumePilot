@@ -15,10 +15,10 @@ settings = get_settings()
 
 # Define model router routing maps
 TASK_ROUTING = {
-    "parsing": {"model": "grok-3-mini-fast", "temperature": 0.1, "max_tokens": 1000},
-    "summarization": {"model": "grok-3-mini-fast", "temperature": 0.3, "max_tokens": 800},
-    "reasoning": {"model": "grok-3-mini-fast", "temperature": 0.5, "max_tokens": 2000},
-    "bullet_polish": {"model": "grok-3-mini-fast", "temperature": 0.2, "max_tokens": 1500},
+    "parsing": {"temperature": 0.1, "max_tokens": 1000},
+    "summarization": {"temperature": 0.3, "max_tokens": 800},
+    "reasoning": {"temperature": 0.5, "max_tokens": 2000},
+    "bullet_polish": {"temperature": 0.2, "max_tokens": 1500},
 }
 
 
@@ -48,7 +48,7 @@ async def route_and_call_llm(
     
     try:
         response = await client.chat.completions.create(
-            model=config["model"],
+            model=settings.GROK_MODEL,
             messages=[
                 {"role": "system", "content": system_instruction},
                 {"role": "user", "content": prompt}

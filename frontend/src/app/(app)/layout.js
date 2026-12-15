@@ -32,14 +32,10 @@ export default function AppShellLayout({ children }) {
   }
 
   return (
-    <div className="flex h-screen bg-[#09090b] overflow-hidden">
+    <div className="flex h-screen bg-[#101b17] overflow-hidden">
       <Sidebar />
 
       <main className="flex-1 flex flex-col overflow-hidden relative">
-        {/* Ambient glow */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-indigo-500/[0.03] blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-purple-500/[0.02] blur-[100px] pointer-events-none" />
-
         <div className="flex-1 overflow-y-auto p-6 md:p-8 relative z-10 custom-scrollbar">
           <motion.div
             initial={{ opacity: 0, y: 8 }}

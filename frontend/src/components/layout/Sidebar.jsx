@@ -25,16 +25,16 @@ const navItems = [
     group: "Core",
     items: [
       { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, accent: "indigo" },
-      { name: "Tailor Resume", path: "/tailor", icon: Zap, accent: "purple", badge: "AI" },
+      { name: "Tailor Resume", path: "/tailor", icon: Zap, accent: "purple" },
       { name: "History", path: "/history", icon: Clock, accent: "zinc" },
     ],
   },
   {
-    group: "Intelligence",
+    group: "Preparation",
     items: [
-      { name: "Career Intel", path: "/career", icon: TrendingUp, accent: "cyan" },
-      { name: "Interview Prep", path: "/interview", icon: Users, accent: "amber", badge: "New" },
-      { name: "Branding", path: "/branding", icon: Sparkles, accent: "pink", badge: "New" },
+      { name: "Career planning", path: "/career", icon: TrendingUp, accent: "cyan" },
+      { name: "Interview Prep", path: "/interview", icon: Users, accent: "amber" },
+      { name: "Branding", path: "/branding", icon: Sparkles, accent: "pink" },
     ],
   },
 ];
@@ -76,21 +76,11 @@ export default function Sidebar() {
   const scoreColor = empScore >= 85 ? "text-emerald-400" : empScore >= 70 ? "text-cyan-400" : empScore >= 55 ? "text-amber-400" : "text-rose-400";
 
   return (
-    <aside className="w-[240px] flex-shrink-0 border-r border-zinc-800/60 bg-[#09090b] flex flex-col h-full">
+    <aside className="w-[180px] lg:w-[228px] flex-shrink-0 border-r border-zinc-800/60 bg-[#172820] flex flex-col h-full">
       {/* ── Brand ────────────────────────────────────────────── */}
       <div className="px-5 py-5 border-b border-zinc-800/40">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-indigo-500/30 transition-all duration-300">
-            <Zap className="w-4 h-4 text-white" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-sm text-zinc-100 leading-tight tracking-tight">
-              Resume<span className="text-indigo-400">Pilot</span>
-            </span>
-            <span className="text-[10px] text-zinc-600 font-medium leading-tight">
-              Career OS v4
-            </span>
-          </div>
+          <span className="font-serif text-2xl text-stone-100">ResumePilot.</span>
         </Link>
       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import GuestEntry from "@/components/GuestEntry";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -82,6 +83,7 @@ export default function SignupPage() {
         </p>
       </div>
 
+      <GuestEntry />
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <Input
           label="Full Name"

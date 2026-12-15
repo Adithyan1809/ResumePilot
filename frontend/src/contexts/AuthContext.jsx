@@ -53,6 +53,15 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const enterGuest = useCallback(async () => {
+    const data = await api.post("/auth/guest", {});
+    localStorage.setItem("resumeai_token", data.access_token);
+    api.setToken(data.access_token);
+    setToken(data.access_token);
+    setUser(data.user);
+    setError(null);
+  }, []);
+
   const signup = useCallback(async (name, email, password) => {
     setError(null);
     try {
@@ -84,6 +93,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!user && !!token,
     login,
     signup,
+    enterGuest,
     logout,
     clearError,
   };

@@ -8,7 +8,7 @@ throughout the application via a singleton Settings instance.
 from functools import lru_cache
 from typing import List
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -41,6 +41,8 @@ class Settings(BaseSettings):
 
     # ── Primary API (e.g. Grok xAI / Groq) ───────────────────────
     GROK_API_KEY: str = ""
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
     GROK_MODEL: str = "llama-3.3-70b-versatile"
     GROK_BASE_URL: str = "https://api.groq.com/openai/v1"
 
@@ -55,6 +57,14 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "https://resumepilot.adithyanp.me"
     ]
+
+    @model_validator(mode="after")
+    def configure_groq(self):
+        if self.GROQ_API_KEY:
+            self.GROK_API_KEY = self.GROQ_API_KEY
+            self.GROK_BASE_URL = "https://api.groq.com/openai/v1"
+            self.GROK_MODEL = self.GROQ_MODEL
+        return self
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
